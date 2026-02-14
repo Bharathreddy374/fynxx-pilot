@@ -1,0 +1,236 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  REJECTED
+}
+
+enum CashbackStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+enum WalletTxType {
+  CREDIT_CASHBACK
+  DEBIT_WITHDRAWAL
+}
+
+enum NotificationType {
+  VERIFICATION
+  CASHBACK
+  WITHDRAWAL
+  GENERAL
+}
+
+// ─── USERS ────────────────────────────────────────────────
+
+model User {
+  id             String     @id @default(uuid())
+  name           String
+  email          String     @unique
+  passwordHash   String
+  role           Role       @default(USER)
+  status         UserStatus @default(PENDING_VERIFICATION)
+  instagramUrl   String?
+  followerCount  Int?
+  rejectionReason String?
+  verifiedAt     DateTime?
+  verifiedBy     String?    // admin user id
+
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deletedAt      DateTime?
+
+  // Relations
+  cashbackRequests CashbackRequest[]
+  walletTxns       WalletTransaction[]
+  withdrawals      Withdrawal[]
+  notifications    Notification[]
+  brandInterests   BrandInterest[]
+  refreshTokens    RefreshToken[]
+
+  @@index([status])
+  @@index([email])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ─── BRANDS ───────────────────────────────────────────────
+
+model Brand {
+  id                  String   @id @default(uuid())
+  name                String
+  logoUrl             String?
+  termsStory          String?  // terms for story posts
+  termsPost           String?  // terms for feed posts
+  termsReel           String?  // terms for reels
+  cashbackProcess     String?  // description of cashback process
+  isActive            Boolean  @default(true)
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  deletedAt           DateTime?
+
+  // Relations
+  cashbackRequests    CashbackRequest[]
+  brandInterests      BrandInterest[]
+
+  @@index([isActive])
+  @@map("brands")
+}
+
+model BrandInterest {
+  id        String   @id @default(uuid())
+  userId    String
+  brandId   String
+  user      User     @relation(fields: [userId], references: [id])
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, brandId])
+  @@map("brand_interests")
+}
+
+// ─── CASHBACK ─────────────────────────────────────────────
+
+model CashbackRequest {
+  id              String         @id @default(uuid())
+  userId          String
+  brandId         String
+  socialPostUrl   String
+  invoiceFileUrl  String         // S3/R2 key
+  note            String?
+  status          CashbackStatus @default(SUBMITTED)
+
+  // Admin review fields
+  approvedAmount  Decimal?       @db.Decimal(12, 2)
+  rejectionReason String?
+  reviewedBy      String?        // admin user id
+  reviewedAt      DateTime?
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  // Relations
+  user            User           @relation(fields: [userId], references: [id])
+  brand           Brand          @relation(fields: [brandId], references: [id])
+
+  @@index([userId])
+  @@index([brandId])
+  @@index([status])
+  @@map("cashback_requests")
+}
+
+// ─── WALLET (LEDGER-BASED) ────────────────────────────────
+
+model WalletTransaction {
+  id          String       @id @default(uuid())
+  userId      String
+  type        WalletTxType
+  amount      Decimal      @db.Decimal(12, 2)
+  balance     Decimal      @db.Decimal(12, 2) // running balance after this tx
+  referenceId String?      // cashback request or withdrawal id
+  description String?
+
+  createdAt   DateTime     @default(now())
+
+  user        User         @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("wallet_transactions")
+}
+
+// ─── WITHDRAWALS ──────────────────────────────────────────
+
+model Withdrawal {
+  id          String           @id @default(uuid())
+  userId      String
+  amount      Decimal          @db.Decimal(12, 2)
+  upiId       String
+  status      WithdrawalStatus @default(PENDING)
+  utr         String?          // UPI transaction reference
+  processedBy String?          // admin user id
+  processedAt DateTime?
+  rejectionReason String?
+
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  user        User             @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+  @@map("withdrawals")
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  type      NotificationType @default(GENERAL)
+  title     String
+  message   String
+  isRead    Boolean          @default(false)
+
+  createdAt DateTime         @default(now())
+
+  user      User             @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+// ─── AUDIT LOG ────────────────────────────────────────────
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String   // e.g. "USER_APPROVED", "CASHBACK_REJECTED"
+  entityType String   // e.g. "User", "CashbackRequest"
+  entityId   String
+  details    Json?    // any extra context
+
+  createdAt  DateTime @default(now())
+
+  @@index([adminId])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
