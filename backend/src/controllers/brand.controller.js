@@ -8,8 +8,7 @@ const listBrands = asyncHandler(async (req, res) => {
     select: {
       id: true,
       name: true,
-      logoUrl: true,
-      termsStory: true,
+      logoUrl: true,      brandLink: true,      termsStory: true,
       termsPost: true,
       termsReel: true,
       cashbackProcess: true,
@@ -27,8 +26,7 @@ const getBrand = asyncHandler(async (req, res) => {
     select: {
       id: true,
       name: true,
-      logoUrl: true,
-      termsStory: true,
+      logoUrl: true,      brandLink: true,      termsStory: true,
       termsPost: true,
       termsReel: true,
       cashbackProcess: true,

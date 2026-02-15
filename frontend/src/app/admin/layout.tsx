@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/lib/store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
   LayoutDashboard,
@@ -13,6 +13,8 @@ import {
   Store,
   BarChart3,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navItems = [
@@ -28,11 +30,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, logout } = useAuthStore();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
     if (!loading && user?.role !== "ADMIN") router.push("/dashboard");
   }, [user, loading, router]);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   if (loading || !user || user.role !== "ADMIN") {
     return (
@@ -49,10 +56,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen flex">
-      <aside className="w-64 bg-gray-900 text-white flex flex-col">
-        <div className="p-6 border-b border-gray-700">
-          <h1 className="text-xl font-bold">Fynxx Admin</h1>
-          <p className="text-xs text-gray-400 mt-1">Operations & Finance</p>
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside
+        className={clsx(
+          "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col transform transition-transform duration-200 ease-in-out",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        <div className="p-6 border-b border-gray-700 flex items-center justify-between">
+          <div>
+            <img src="/logo.png" alt="Fynxx" className="h-8 object-contain brightness-0 invert mb-1" />
+            <p className="text-xs text-gray-400 mt-1">Admin &middot; Operations & Finance</p>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-1 text-gray-400 hover:text-white"
+          >
+            <X size={20} />
+          </button>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {navItems.map((item) => {
@@ -84,7 +112,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </aside>
 
-      <main className="flex-1 p-8 overflow-auto bg-gray-50">{children}</main>
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile top bar */}
+        <header className="lg:hidden sticky top-0 z-30 bg-gray-900 px-4 py-3 flex items-center gap-3">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-1.5 rounded-lg text-white hover:bg-gray-800 transition"
+          >
+            <Menu size={22} />
+          </button>
+          <img src="/logo.png" alt="Fynxx" className="h-6 object-contain brightness-0 invert" />
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto bg-gray-50">{children}</main>
+      </div>
     </div>
   );
 }

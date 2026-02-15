@@ -64,11 +64,11 @@ export default function AdminWithdrawalsPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm overflow-x-auto">
         {withdrawals.length === 0 ? (
           <p className="text-gray-500 p-6">No withdrawals found.</p>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[700px]">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">User</th>

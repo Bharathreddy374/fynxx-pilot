@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
-import { Heart } from "lucide-react";
+import { Heart, ExternalLink } from "lucide-react";
 
 interface Brand {
   id: string;
   name: string;
   logoUrl: string | null;
+  brandLink: string | null;
   termsStory: string | null;
   termsPost: string | null;
   termsReel: string | null;
@@ -76,6 +77,18 @@ export default function BrandsPage() {
                 {brand.cashbackProcess && (
                   <p className="text-sm text-gray-500 mt-2 line-clamp-2">{brand.cashbackProcess}</p>
                 )}
+                {brand.brandLink && (
+                  <a
+                    href={brand.brandLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="mt-3 flex items-center justify-center gap-2 w-full bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition text-sm font-medium"
+                  >
+                    Visit Website
+                    <ExternalLink size={16} />
+                  </a>
+                )}
               </div>
             </div>
           ))}
@@ -90,6 +103,17 @@ export default function BrandsPage() {
               <h3 className="text-xl font-bold">{selected.name}</h3>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
             </div>
+            {selected.brandLink && (
+              <a
+                href={selected.brandLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mb-4 flex items-center justify-center gap-2 w-full bg-primary-600 text-white px-4 py-3 rounded-lg hover:bg-primary-700 transition font-medium"
+              >
+                Visit Brand Website
+                <ExternalLink size={18} />
+              </a>
+            )}
             {selected.cashbackProcess && (
               <div className="mb-4">
                 <h4 className="font-medium text-sm text-gray-500 mb-1">Cashback Process</h4>

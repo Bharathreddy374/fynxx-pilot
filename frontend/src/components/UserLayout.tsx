@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/lib/store";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import {
   LayoutDashboard,
@@ -13,6 +13,8 @@ import {
   User,
   Bell,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navItems = [
@@ -28,6 +30,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, logout } = useAuthStore();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -37,6 +40,11 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       router.push("/admin");
     }
   }, [user, loading, router]);
+
+  // Close sidebar on route change
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   if (loading) {
     return (
@@ -55,11 +63,32 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="min-h-screen flex">
+      {/* Mobile overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r flex flex-col">
-        <div className="p-6 border-b">
-          <h1 className="text-xl font-bold text-primary-600">Fynxx</h1>
-          <p className="text-xs text-gray-500 mt-1">Influencer Portal</p>
+      <aside
+        className={clsx(
+          "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r flex flex-col transform transition-transform duration-200 ease-in-out",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
+      >
+        <div className="p-6 border-b flex items-center justify-between">
+          <div>
+            <img src="/logo.png" alt="Fynxx" className="h-8 object-contain mb-1" />
+            <p className="text-xs text-gray-500 mt-1">Influencer Portal</p>
+          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-1 text-gray-400 hover:text-gray-600"
+          >
+            <X size={20} />
+          </button>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {navItems.map((item) => {
@@ -94,19 +123,32 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 p-8 overflow-auto bg-gray-50">
-        {user.status === "PENDING_VERIFICATION" && (
-          <div className="mb-6 bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-800 text-sm">
-            Your account is pending admin verification. Some features are restricted.
-          </div>
-        )}
-        {user.status === "REJECTED" && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 text-red-800 text-sm">
-            Your account was rejected{user.rejectionReason ? `: ${user.rejectionReason}` : "."} Contact support for help.
-          </div>
-        )}
-        {children}
-      </main>
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile top bar */}
+        <header className="lg:hidden sticky top-0 z-30 bg-white border-b px-4 py-3 flex items-center gap-3">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-1.5 rounded-lg hover:bg-gray-100 transition"
+          >
+            <Menu size={22} />
+          </button>
+          <img src="/logo.png" alt="Fynxx" className="h-6 object-contain" />
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto bg-gray-50">
+          {user.status === "PENDING_VERIFICATION" && (
+            <div className="mb-6 bg-amber-50 border border-amber-200 rounded-lg p-4 text-amber-800 text-sm">
+              Your account is pending admin verification. Some features are restricted.
+            </div>
+          )}
+          {user.status === "REJECTED" && (
+            <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 text-red-800 text-sm">
+              Your account was rejected{user.rejectionReason ? `: ${user.rejectionReason}` : "."} Contact support for help.
+            </div>
+          )}
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

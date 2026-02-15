@@ -28,7 +28,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-xl">
+    <div className="max-w-xl mx-auto">
       <h2 className="text-2xl font-bold mb-6">Profile</h2>
 
       <div className="bg-white rounded-xl shadow-sm p-6 space-y-4">

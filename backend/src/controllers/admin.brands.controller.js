@@ -14,7 +14,7 @@ const listBrands = asyncHandler(async (req, res) => {
 
 // ─── CREATE BRAND ────────────────────────────────────────
 const createBrand = asyncHandler(async (req, res) => {
-  const { name, termsStory, termsPost, termsReel, cashbackProcess } = req.body;
+  const { name, brandLink, termsStory, termsPost, termsReel, cashbackProcess } = req.body;
 
   let logoUrl = null;
   if (req.file) {
@@ -22,7 +22,7 @@ const createBrand = asyncHandler(async (req, res) => {
   }
 
   const brand = await prisma.brand.create({
-    data: { name, logoUrl, termsStory, termsPost, termsReel, cashbackProcess },
+    data: { name, logoUrl, brandLink, termsStory, termsPost, termsReel, cashbackProcess },
   });
 
   await logAudit({
@@ -39,13 +39,14 @@ const createBrand = asyncHandler(async (req, res) => {
 // ─── UPDATE BRAND ────────────────────────────────────────
 const updateBrand = asyncHandler(async (req, res) => {
   const brandId = req.params.id;
-  const { name, termsStory, termsPost, termsReel, cashbackProcess } = req.body;
+  const { name, brandLink, termsStory, termsPost, termsReel, cashbackProcess } = req.body;
 
   const brand = await prisma.brand.findFirst({ where: { id: brandId, deletedAt: null } });
   if (!brand) throw new AppError("Brand not found", 404);
 
   const data = {};
   if (name !== undefined) data.name = name;
+  if (brandLink !== undefined) data.brandLink = brandLink;
   if (termsStory !== undefined) data.termsStory = termsStory;
   if (termsPost !== undefined) data.termsPost = termsPost;
   if (termsReel !== undefined) data.termsReel = termsReel;

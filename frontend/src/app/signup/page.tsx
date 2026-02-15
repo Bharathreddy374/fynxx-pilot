@@ -45,6 +45,9 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
+        <div className="flex justify-center mb-4">
+          <img src="/logo.png" alt="Fynxx" className="h-8 object-contain" />
+        </div>
         <h1 className="text-2xl font-bold text-center mb-6">Join Fynxx</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

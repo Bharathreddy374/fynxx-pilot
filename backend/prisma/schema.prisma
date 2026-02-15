@@ -98,6 +98,7 @@ model Brand {
   id                  String   @id @default(uuid())
   name                String
   logoUrl             String?
+  brandLink           String?  // website URL for the brand
   termsStory          String?  // terms for story posts
   termsPost           String?  // terms for feed posts
   termsReel           String?  // terms for reels

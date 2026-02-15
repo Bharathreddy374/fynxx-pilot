@@ -8,6 +8,7 @@ interface Brand {
   id: string;
   name: string;
   logoUrl: string | null;
+  brandLink: string | null;
   termsStory: string | null;
   termsPost: string | null;
   termsReel: string | null;
@@ -15,7 +16,7 @@ interface Brand {
   isActive: boolean;
 }
 
-const emptyForm = { name: "", termsStory: "", termsPost: "", termsReel: "", cashbackProcess: "" };
+const emptyForm = { name: "", brandLink: "", termsStory: "", termsPost: "", termsReel: "", cashbackProcess: "" };
 
 export default function AdminBrandsPage() {
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -42,6 +43,7 @@ export default function AdminBrandsPage() {
     setEditing(b);
     setForm({
       name: b.name,
+      brandLink: b.brandLink || "",
       termsStory: b.termsStory || "",
       termsPost: b.termsPost || "",
       termsReel: b.termsReel || "",
@@ -57,6 +59,7 @@ export default function AdminBrandsPage() {
     try {
       const fd = new FormData();
       fd.append("name", form.name);
+      if (form.brandLink) fd.append("brandLink", form.brandLink);
       if (form.termsStory) fd.append("termsStory", form.termsStory);
       if (form.termsPost) fd.append("termsPost", form.termsPost);
       if (form.termsReel) fd.append("termsReel", form.termsReel);
@@ -141,6 +144,10 @@ export default function AdminBrandsPage() {
               <div>
                 <label className="block text-sm font-medium mb-1">Brand Name</label>
                 <input type="text" required value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} className="w-full border rounded-lg px-3 py-2" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Brand Website URL</label>
+                <input type="url" placeholder="https://example.com" value={form.brandLink} onChange={(e) => setForm((p) => ({ ...p, brandLink: e.target.value }))} className="w-full border rounded-lg px-3 py-2" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Logo</label>
