@@ -58,6 +58,7 @@ model User {
   status         UserStatus @default(PENDING_VERIFICATION)
   instagramUrl   String?
   followerCount  Int?
+  upiId          String?
   rejectionReason String?
   verifiedAt     DateTime?
   verifiedBy     String?    // admin user id

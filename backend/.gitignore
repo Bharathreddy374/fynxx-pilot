@@ -2,3 +2,8 @@ node_modules/
 .env
 dist/
 uploads/
+import-data.sql
+import-data.js
+migrate-data.js
+neon-export.json
+neon_backup.sql

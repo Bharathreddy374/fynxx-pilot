@@ -18,7 +18,7 @@ const createBrand = asyncHandler(async (req, res) => {
 
   let logoUrl = null;
   if (req.file) {
-    logoUrl = `/uploads/${req.file.filename}`;
+    logoUrl = req.file.supabaseUrl;
   }
 
   const brand = await prisma.brand.create({
@@ -50,7 +50,7 @@ const updateBrand = asyncHandler(async (req, res) => {
   if (termsPost !== undefined) data.termsPost = termsPost;
   if (termsReel !== undefined) data.termsReel = termsReel;
   if (cashbackProcess !== undefined) data.cashbackProcess = cashbackProcess;
-  if (req.file) data.logoUrl = `/uploads/${req.file.filename}`;
+  if (req.file) data.logoUrl = req.file.supabaseUrl;
 
   const updated = await prisma.brand.update({ where: { id: brandId }, data });
 

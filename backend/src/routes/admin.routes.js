@@ -2,7 +2,7 @@ const { Router } = require("express");
 const authenticate = require("../middleware/authenticate");
 const authorize = require("../middleware/authorize");
 const validate = require("../middleware/validate");
-const upload = require("../middleware/upload");
+const { upload, uploadToSupabase } = require("../middleware/upload");
 const {
   userActionSchema,
   cashbackReviewSchema,
@@ -37,8 +37,8 @@ router.patch("/withdrawals/:id/process", validate(withdrawalActionSchema), proce
 
 // ── Brands ──
 router.get("/brands", listBrands);
-router.post("/brands", upload.single("logo"), validate(brandCreateSchema), createBrand);
-router.put("/brands/:id", upload.single("logo"), validate(brandUpdateSchema), updateBrand);
+router.post("/brands", upload.single("logo"), uploadToSupabase, validate(brandCreateSchema), createBrand);
+router.put("/brands/:id", upload.single("logo"), uploadToSupabase, validate(brandUpdateSchema), updateBrand);
 router.delete("/brands/:id", deactivateBrand);
 
 // ── Analytics ──

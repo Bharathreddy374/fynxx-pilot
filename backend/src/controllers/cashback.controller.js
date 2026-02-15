@@ -20,7 +20,7 @@ const submitCashback = asyncHandler(async (req, res) => {
       userId: req.user.id,
       brandId,
       socialPostUrl,
-      invoiceFileUrl: `/uploads/${req.file.filename}`,
+      invoiceFileUrl: req.file.supabaseUrl,
       note: note || null,
       status: "SUBMITTED",
     },
